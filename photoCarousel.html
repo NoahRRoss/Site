@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--photoCarousel: reusable photo carousel (based on whiteElephantGift.html)-->
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Photo Carousel</title>
+		<link rel="icon" type="image/x-icon" href="./images/favicon.icon">
+		<!-- Carousel styles (.carousel-*, .indicator) come from style.css -->
+		<link rel="stylesheet" href="style.css">
+	</head>
+
+	<body>
+		<h2><br>Photo Carousel<br></h2>
+		<hr>
+		<br>
+		<div class="carousel-container">
+			<div class="carousel-wrapper">
+				<!-- To add/remove photos, add/remove a carousel-slide div below -->
+				<div class="carousel-track" id="carouselTrack">
+					<div class="carousel-slide">
+						<img src="./images/homePageImage.jpg" alt="Home page image">
+					</div>
+					<div class="carousel-slide">
+						<img src="./images/randomturtle.jpg" alt="Random turtle">
+					</div>
+					<div class="carousel-slide">
+						<img src="./images/reindeer.jpg" alt="Reindeer">
+					</div>
+					<div class="carousel-slide">
+						<img src="./images/dog1.webp" alt="Dog">
+					</div>
+					<div class="carousel-slide">
+						<img src="./images/Ron.png" alt="Ron">
+					</div>
+				</div>
+
+				<button class="carousel-button prev" id="prevBtn" aria-label="Previous photo">‹</button>
+				<button class="carousel-button next" id="nextBtn" aria-label="Next photo">›</button>
+			</div>
+
+			<div class="carousel-indicators" id="indicators"></div>
+		</div>
+
+		<script>
+			const track = document.getElementById('carouselTrack');
+			const prevBtn = document.getElementById('prevBtn');
+			const nextBtn = document.getElementById('nextBtn');
+			const indicatorsContainer = document.getElementById('indicators');
+			const container = document.querySelector('.carousel-container');
+			const slides = document.querySelectorAll('.carousel-slide');
+
+			const AUTO_ADVANCE_MS = 5000;
+			const totalSlides = slides.length;
+			let currentIndex = 0;
+			let timer = null;
+
+			// Create one indicator dot per slide
+			slides.forEach((_, index) => {
+				const indicator = document.createElement('button');
+				indicator.classList.add('indicator');
+				indicator.setAttribute('aria-label', 'Go to photo ' + (index + 1));
+				if (index === 0) indicator.classList.add('active');
+				indicator.addEventListener('click', () => { goToSlide(index); restartTimer(); });
+				indicatorsContainer.appendChild(indicator);
+			});
+
+			const indicators = document.querySelectorAll('.indicator');
+
+			function updateCarousel() {
+				track.style.transform = `translateX(-${currentIndex * 100}%)`;
+				indicators.forEach((indicator, index) => {
+					indicator.classList.toggle('active', index === currentIndex);
+				});
+			}
+
+			function goToSlide(index) {
+				currentIndex = (index + totalSlides) % totalSlides;
+				updateCarousel();
+			}
+
+			function nextSlide() { goToSlide(currentIndex + 1); }
+			function prevSlide() { goToSlide(currentIndex - 1); }
+
+			// Auto-advance, pausing while the mouse is over the carousel
+			function startTimer() { stopTimer(); timer = setInterval(nextSlide, AUTO_ADVANCE_MS); }
+			function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+			function restartTimer() { startTimer(); }
+
+			nextBtn.addEventListener('click', () => { nextSlide(); restartTimer(); });
+			prevBtn.addEventListener('click', () => { prevSlide(); restartTimer(); });
+			container.addEventListener('mouseenter', stopTimer);
+			container.addEventListener('mouseleave', startTimer);
+
+			// Keyboard arrows
+			document.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowRight') { nextSlide(); restartTimer(); }
+				if (e.key === 'ArrowLeft') { prevSlide(); restartTimer(); }
+			});
+
+			// Touch swipe
+			let touchStartX = 0;
+			track.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+			track.addEventListener('touchend', (e) => {
+				const dx = e.changedTouches[0].clientX - touchStartX;
+				if (Math.abs(dx) > 50) { dx < 0 ? nextSlide() : prevSlide(); restartTimer(); }
+			});
+
+			startTimer();
+		</script>
+	</body>
+</html>
